@@ -1,0 +1,22 @@
+{
+  "observations": [
+    {
+      "run": "r1",
+      "field": "temperature",
+      "value": 25,
+      "unit": "°C",
+      "location": "defaults.json /temperature"
+    },
+    {
+      "run": "r1",
+      "field": "temperature",
+      "value": 20,
+      "unit": "°C",
+      "location": "run.log L4"
+    }
+  ],
+  "required": [
+    "temperature",
+    "repetitions"
+  ]
+}

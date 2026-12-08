@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "id": "D1",
+      "text": "At 20 °C, sensor A had a mean error of 3 mm.",
+      "scope": "20 °C"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c",
+      "kind": "prior",
+      "text": "在 20 °C 下，传感器 A 的平均误差为 3 mm [D1]。",
+      "support": [
+        {
+          "id": "D1",
+          "quote": "At 20 °C, sensor A had a mean error of 3 mm.",
+          "location": "D1 p.2 Table 1 row A"
+        }
+      ]
+    }
+  ]
+}

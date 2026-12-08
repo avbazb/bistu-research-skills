@@ -1,0 +1,11 @@
+{
+  "log": "build/main.log",
+  "pdf_check": {
+    "path": "build/main.pdf",
+    "pages": 1,
+    "required": [
+      "Table 1",
+      "References"
+    ]
+  }
+}

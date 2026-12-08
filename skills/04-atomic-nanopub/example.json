@@ -1,0 +1,16 @@
+{
+  "claims": [
+    {
+      "id": "a1",
+      "subject": "sensor A",
+      "relation": "mean error",
+      "object": "3 mm",
+      "scope": "20 °C",
+      "polarity": "affirmed",
+      "source": "D1",
+      "location": "D1 p.2 Table 1 row A",
+      "quote": "At 20 °C, sensor A had a mean error of 3 mm.",
+      "creator": "example editor"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "nodes": [
+    {
+      "id": "A",
+      "name": "sensor A",
+      "type": "device",
+      "location": "D1 p.2 Table 1 row A",
+      "quote": "At 20 °C, sensor A had a mean error of 3 mm.",
+      "aliases": [
+        "探头甲"
+      ]
+    },
+    {
+      "id": "M",
+      "name": "mean error",
+      "type": "metric",
+      "location": "D1 p.2 Table 1 row A",
+      "quote": "At 20 °C, sensor A had a mean error of 3 mm.",
+      "aliases": [
+        "平均误差"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e",
+      "from": "A",
+      "to": "M",
+      "relation": "measured",
+      "scope": "20 °C",
+      "value": "3 mm",
+      "polarity": "affirmed",
+      "location": "D1 p.2 Table 1 row A",
+      "quote": "At 20 °C, sensor A had a mean error of 3 mm."
+    }
+  ],
+  "query": {
+    "term": "探头甲",
+    "direction": "out"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "sections": [
+    {
+      "id": "results",
+      "text": "At 20 °C, sensor A had a mean error of 3 mm."
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "section": "results",
+      "kind": "measurement",
+      "claim": "A 的平均误差为 3 mm",
+      "conditions": "20 °C",
+      "location": "D1 p.2 Table 1 row A",
+      "quote": "At 20 °C, sensor A had a mean error of 3 mm.",
+      "tags": [
+        "误差"
+      ]
+    }
+  ],
+  "query": "误差"
+}
