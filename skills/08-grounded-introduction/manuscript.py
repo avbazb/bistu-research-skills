@@ -86,6 +86,12 @@ def listing(paths,find=None,pages=(),filters=()):
             if not find or re.search(find,text,re.I):
                 print(f'{p.name}@{key}',text)
 
+def labelled_lines(text):
+    """Recover label boundaries when several sourced sentences share a line."""
+    ref=r'(?:[\w.-]+\.(?:pdf|json|txt|md)@[\w.-]+)'
+    label=r'(?:@(?:plan|question|answer|unknown|test)|(?:@gap:)?'+ref+r'(?:\+'+ref+r')*)'
+    return re.sub(r'(?<=[。！？!?；.])[ \t]*(?='+label+r'[ \t]+)', '\n',text).splitlines()
+
 def manuscript(path,base):
     database={}
     aligned={}
@@ -119,7 +125,7 @@ def manuscript(path,base):
         else:
             row['article']={k:v for k,v in sources[name].items() if k in ('year','authors','title','file','doi','source_id')}
         return row
-    for n,raw in enumerate(path.read_text('utf-8-sig').splitlines(),1):
+    for n,raw in enumerate(labelled_lines(path.read_text('utf-8-sig')),1):
         raw=raw.strip()
         if not raw:
             section=True

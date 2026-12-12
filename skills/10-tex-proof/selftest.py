@@ -211,3 +211,11 @@ v.update(readings={'a':'[[delta:1.1.2,1.2.2]]','b':'[[delta:1.1.3,1.2.3]]'},para
 val=manuscript(v)
 check(val.count(r'\StudyChange{1.')==2 and '[[pair:' not in val and '[[rank:' not in val,'each pair inserts two readings and a single signed difference')
 check('sign(' in val and 'changes are equal' in val,'the source contains a live three-way comparison with a tie')
+
+e=json.loads((here/'pair-example.json').read_bytes())
+v=manuscript(e)
+check('[[direction:' not in v and ' lower' in v and ' higher' in v and 'unchanged' in v,'direction and magnitude share the named pair including a tie')
+e['paragraphs']=['[[direction:absent]]']
+try: manuscript(e)
+except ValueError as err:check('absent' in str(err),'recover a missing difference by name')
+else:raise AssertionError('missing named difference')

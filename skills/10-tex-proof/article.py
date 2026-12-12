@@ -104,7 +104,16 @@ def manuscript(d):
         ranked.append((direction,terms))
         return 'STUDYRANKTOKEN'+str(len(ranked))+'END'
     processed=[re.sub(r'\[\[rank:(lower|higher)\|([^|\]]+)\|([^|\]]+)\]\]',compare,t) for t in original]
+    directions=[]
+    def describe(m):
+        ref=d.get('readings',{}).get(m[1],'')
+        hit=re.fullmatch(r'\[\[delta:([\d.]+),\s*([\d.]+)\]\]',ref)
+        if not hit:raise ValueError('direction needs a named difference: '+m[1])
+        directions.append(hit.groups())
+        return 'STUDYDIRTOKEN'+str(len(directions))+'END'
+    processed=[re.sub(r'\[\[direction:([^\[\]]+)\]\]',describe,t) for t in processed]
     links=['[[cell:'+addr+']]' for _,terms in ranked for _,a,b in terms for addr in (a,b)]
+    links.extend('[[cell:'+addr+']]' for pair in directions for addr in pair)
     macros,render,prose=linked(d['groups'],processed+links,literal)
     prose=prose[:len(original)]
     for index,(direction,terms) in enumerate(ranked,1):
@@ -117,6 +126,12 @@ def manuscript(d):
             +r'The observed changes are equal.\or '
             +'The observed change is more favorable for '+literal(terms[0][0])+r'.\fi{}')
         prose=[v.replace('STUDYRANKTOKEN'+str(index)+'END',template) for v in prose]
+    for index,(a,b) in enumerate(directions,1):
+        delta=r'(\StudyValue{'+b+r'}-(\StudyValue{'+a+r'}))'
+        amount=r'\fpeval{abs('+delta+r')} percentage point\ifnum\fpeval{sign(abs('+delta+r')-1)}=0\relax\else s\fi{}'
+        phrase=(r'\ifcase\numexpr\fpeval{1+sign('+delta+r')}\relax '+amount+
+                r' lower\or unchanged\or '+amount+r' higher\fi{}')
+        prose=[v.replace('STUDYDIRTOKEN'+str(index)+'END',phrase) for v in prose]
     table_note=prose.pop()
     rows=[]
     def add_row(cells,formatted=False):

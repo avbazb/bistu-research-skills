@@ -226,3 +226,7 @@ check(outcome.index('dose=1')<outcome.index('dose=3')<outcome.index('dose=7'),'r
 check('A 减 B' in outcome,'recover subtraction order from all printed cells')
 rows['p2t1r3']['metrics']['right']['value']='1'
 check(not any('逐列复算' in line for line in summaries(rows,'')),'omit sign inference when columns disagree')
+
+from manuscript import labelled_lines
+check(labelled_lines('A.pdf@p1b4 已报道。B.pdf@p2t1r1+B.pdf@p2b7 独立结果。@plan 拟重复。@answer 完成。')==['A.pdf@p1b4 已报道。','B.pdf@p2t1r1+B.pdf@p2b7 独立结果。','@plan 拟重复。','@answer 完成。'],'recover inline source and plan boundaries')
+check(labelled_lines('A.pdf@p1b4 Result: 0.21. Contact a@localhost.\n\n@plan 再测。')==['A.pdf@p1b4 Result: 0.21. Contact a@localhost.','','@plan 再测。'],'keep decimal points, email and paragraph boundaries')

@@ -46,6 +46,7 @@
   },
   "paragraphs": [
     "After recalibration, the error rate for the north sensor changed from [[pair:N]]. For the south sensor it changed from [[pair:S]].",
+    "For the north sensor, the adjusted error rate was [[direction:N]] relative to the original rate.",
     "The changes (adjusted minus standard) were [[use:N]] and [[use:S]] percentage points for the north and south sensors, respectively. [[rank:lower|N|S]] These measurements cover one image set. Replicated trials would help establish whether the contrast persists."
   ],
   "reference": "Sensor team. Calibration exercise. Synthetic example for testing only."
