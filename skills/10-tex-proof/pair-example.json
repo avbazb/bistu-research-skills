@@ -1,0 +1,52 @@
+{
+  "title": "Error before and after recalibration",
+  "attribution": "the sensor team",
+  "original_table": "3",
+  "pdf_page": 2,
+  "caption": "Error rates on the same held-out images.",
+  "scope": "both settings for each sensor",
+  "headers": [
+    "Sensor",
+    "Setting",
+    "Error (%)"
+  ],
+  "groups": [
+    {
+      "rows": [
+        [
+          "North",
+          "Standard",
+          "6.40"
+        ],
+        [
+          "North",
+          "Adjusted",
+          "5.20"
+        ],
+        [
+          "South",
+          "Standard",
+          "7.25"
+        ],
+        [
+          "South",
+          "Adjusted",
+          "6.85"
+        ]
+      ]
+    }
+  ],
+  "readings": {
+    "N": "[[delta:1.1.3,1.2.3]]",
+    "S": "[[delta:1.3.3,1.4.3]]"
+  },
+  "labels": {
+    "N": "the north sensor",
+    "S": "the south sensor"
+  },
+  "paragraphs": [
+    "After recalibration, the error rate for the north sensor changed from [[pair:N]]. For the south sensor it changed from [[pair:S]].",
+    "The changes (adjusted minus standard) were [[use:N]] and [[use:S]] percentage points for the north and south sensors, respectively. [[rank:lower|N|S]] These measurements cover one image set. Replicated trials would help establish whether the contrast persists."
+  ],
+  "reference": "Sensor team. Calibration exercise. Synthetic example for testing only."
+}
