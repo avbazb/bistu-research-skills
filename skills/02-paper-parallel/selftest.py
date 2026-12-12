@@ -74,3 +74,9 @@ with TemporaryDirectory() as tmp:
     records={f't{n}':({'text':s,'paragraph':n},[s]) for n,s in enumerate(clauses,1)}
     refs=related(records,[records['t4'][0]])
     check({r[1] for r in refs}=={'t1','t2'} and '0.67' in refs[0][3],'recover supporting equation without substring matches or source duplication')
+
+from language import review_pairs
+def scope_hits(line):
+    return [row for row in review_pairs([dict(id='x',source='The estimate fell.',draft=line)]) if 'universal' in row]
+check(not any(scope_hits(line) for line in ['平均误差降低。','均值降低。','均方误差降低。','分布不均匀。','类别均衡。']),'separate statistical terminology from a universal claim')
+check(all(scope_hits(line) for line in ['各组估计均降低。','所有估计均降低。','两次观察均为正。']),'retain genuine scope changes')

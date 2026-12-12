@@ -11,7 +11,7 @@ CUES = {
     "exception":r"\b(?:unless|except|excluding|apart from)\b|除非|除.{1,30}外|不包括",
     "lower_bound":r"\bat least\b|>=|≥|至少|不低于|不少于",
     "upper_bound":r"\bat most\b|<=|≤|至多|不高于|不超过",
-    "universal":r"\b(?:every|all|always|universally)\b|所有|任何|均|全部|总是",
+    "universal":r"\b(?:every|all|always|universally)\b|所有|任何|(?<!平)(?<!不)均(?!值|方|匀|衡|分布|线|价|数|质|一化)|全部|总是",
 }
 QUANTITY = re.compile(r'(?<![0-9.])([+−-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(percentage points?|百分点|个百分点|[%％‰]|°[CF]|[μµmck]?g(?:/[dm]?L)?|[μµmck]?m(?:/s)?|[mun]?s|[μµm]?L|[kMG]?Hz|[kM]?Pa)(?![a-zA-Z])',re.I)
 
