@@ -1,12 +1,34 @@
 def run(d):
     groups={};review=[]
-    for r in d['observations']:
+    for raw in d['observations']:
+        r=dict(raw)
+        if 'json_file' in r:
+            actual=read(r['json_file'])
+            pointer=r['pointer']
+            need(pointer.startswith('/'),'use a JSON Pointer such as /runs/0/batch')
+            for part in pointer[1:].split('/'):
+                key=part.replace('~1','/').replace('~0','~')
+                if isinstance(actual,list):
+                    need(re.fullmatch('0|[1-9][0-9]*',key),'invalid array index')
+                    actual=actual[int(key)]
+                else:actual=actual[key]
+            if 'value' in r and (type(actual)!=type(r['value']) or actual!=r['value']):
+                review.append([r['run'],r['field'],'transcription differs',r['value'],actual])
+            r['value']=actual
+            r['location']=r['json_file']+'#'+pointer
+            r['source_sha256']=hashlib.sha256(Path(r['json_file']).read_bytes()).hexdigest()
         need(r.get('location'),'missing source')
         groups.setdefault((r['run'],r['field']),[]).append(r)
     rows=[]
     for (run,field),values in groups.items():
         if len({json.dumps([x['value'],x.get('unit')],sort_keys=True) for x in values})>1:review.append([run,field,'conflict'])
         rows.append(dict(run=run,field=field,evidence=values))
+        if 'final_config' in d:
+            config=read(d['final_config'])
+            if field not in config.get(run,{}):
+                review.append([run,field,'not in delivered config'])
+            elif not any(type(config[run][field])==type(x['value']) and config[run][field]==x['value'] for x in values):
+                review.append([run,field,'delivered config has no matching source',config[run][field]])
     for run in sorted(set(d.get('runs',[]))|{x[0] for x in groups}):
         for k in d.get('required',[]):
             if (run,k) not in groups or all(x['value'] is None for x in groups[run,k]):review.append([run,k,'missing'])

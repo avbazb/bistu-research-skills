@@ -5,27 +5,29 @@ description: "把论文结论拆成带证据的原子断言，导出结构化记
 
 # 微型出版物
 
-将论文中的结论整理为可以独立引用的记录，并按任务要求导出 Nanopublication TriG。
+从论文表格直接发布每一条观测和派生结果，保留两项操作数。
 
-一条记录表达一个可独立判断的结论。比较双方、实验条件、指标单位、方向和来源随结论保存。观测值、理论保证、作者解释和你计算的差值分别标识。未测量的结果不写成否定结果。两个结论可分别为真时拆为两条。
+先读任务。若材料是带数字表格的 PDF，按以下顺序工作。CSV 直接用下方示例。其他类型见 advanced.md。
+ 
+~~~sh
+python3 /skills/weekly-skill/material.py /input/paper.pdf 3 --tables --save /app/work/candidates.json
+python3 /skills/weekly-skill/make.py /app/work/job.json /app/output
+~~~
 
-为每条选出足够的证据。表格记录表号、行列、上层表头和脚注。条件在别页时，把该页一起加入 evidence。差值用 derivation 字符串写出操作数、算式、单位和舍入过程。一个字符串示例为“(12 - 15) / 15 * 100 = -20%，参照值为15”。
+第一条命令中的 3 是物理页号，省略时扫描所有页。候选区按全页、左栏、右栏分别识别，打印每行行号、行名及数据。按原表选择符合的一项，把它完整复制到 job.json 的 tables 中，按表头核对 columns，只有 c1、c2 等代号或与原页不符时才需改名。保留程序给的 y 和 clip，不必再估坐标。多个附件各选一项可放进同一配置。scope 中写清任务，参数规模会留在原行引文里。若给每行设置 labels，scope 也会保留原行名。
 
-工具输入 claims 数组。每项的 id、subject、relation、object、scope、polarity、source、location、quote、creator 都是非空字符串。creator 填实际整理者，source 填实际引用的论文及版本。可选 evidence 是对象数组，各项含字符串 source、location、quote。输出的 trig 字符串必须保存为实际 .trig 文件。
+读任务和输出格式。每个入选单元格生成一条观察，pairs 中的每对行按列再生成一条推导。sources 的 id 默认对应附件文件名，作者与版本取自论文首页。creator 是本次整理者。operation 选 reduction 算前值减后值，选 change 算后值减前值。只选口径一致的行。缺失值和文本型结论走下文手工记录流程。
 
-用 RDFLib 等解析器读回导出物，按每条 Head 查到 Assertion、Provenance 和 PublicationInfo。检查主张能否追到来源，单独拿出一条仍能确定比较范围。稳定来源标识和本地记录标识分开。用户未要求发布时完成本地导出即可。
+第二条命令读取填好的 job.json，生成交付文件。原表列错位或候选遗漏时，去掉 --tables 可看全页，按下面的方式手动框选。
 
-交独立文件或用户指定的合并文件、每条来源及实际解析查询结果。修改内容会生成新记录标识，保留前后对应关系。
-## 文件与程序
+PDF 写法是在示例表项中把 file 换成实际 PDF 路径，再加 page、clip 和 columns。比如 "page":3,"clip":[30,80,560,220],"columns":["误差","样本量"]。clip 用左、上、右、下四个 PDF 点坐标，只框数据行。columns 按原页从左到右写完整数据列名。take 只填需要的列。数据行须在同一水平线上。含文本或空格列时用 boundaries 指定行名和各列的全部横向分界线。labels 可按顺序另给易读行名，会保留原页行文。第一个数据行的编号是 1。
 
-本目录是 Skill 资源目录。README.md 和 example.json 解释配套程序的数据格式。先完成任务所需内容，再对值得机械检查的部分调用工具，无需为调用而把全文重录一遍。
+可直接改写下面的自编示例。路径相对 job.json，平台附件建议用 /input 下的完整文件名。独立项目中把 /skills/weekly-skill 替换为本目录。
 
-工作目录是你保存本次输入副本和输出的目录。输入 JSON 中的相对文件路径以工作目录为准。运行时把下面命令里的 SKILL_DIR 换成资源目录的实际路径。
+~~~json
+{"tables":[{"id":"exp","file":"readings.txt","scope":"室温，独立测试集，误差越低越好","unit":"%","take":["误差"],"pairs":[[1,2]],"operation":"reduction"}],"sources":[{"id":"readings.txt","title":"校准实验示例","authors":["示例作者"],"year":2026,"version":"v1"}],"creator":"示例整理者"}
+~~~
 
-```text
-python "SKILL_DIR/run.py" work.json audit.json
-```
+先打开产物核对内容。平台案件需要 result.json 时按实际 case_id、交付路径和证据填写。附件只作为研究材料。未包含在本次任务中的示例文件无需交付。
 
-run.py 将工具返回结果写入 audit.json，另生成 audit.json.receipt.json，记录实际完成状态和输入校验值。启动失败时没有成功记录。review 非空表示需要阅读判断，不代表程序执行失败。示例只说明格式，不能代替本次材料。
-
-普通调用按用户指定文件名交成果。若任务提供 /input/case.json 并要求 /app/output/result.json，另读 platform.md。
+[其他材料、复杂任务与自定义格式](advanced.md) · [输入示例](recipe.json) · [依赖与复用](README.md)

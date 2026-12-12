@@ -1,0 +1,15 @@
+{
+  "context": "独立测试集",
+  "pieces": [
+    {
+      "id": "s1",
+      "file": "excerpt.txt"
+    }
+  ],
+  "terms": {
+    "samples": "样本"
+  },
+  "translations": {
+    "s1": "研究人员只保留了 ⟦1⟧ 个⟦2⟧。"
+  }
+}

@@ -10,7 +10,19 @@
       "source": "D1",
       "location": "D1 p.2 Table 1 row A",
       "quote": "At 20 °C, sensor A had a mean error of 3 mm.",
-      "creator": "example editor"
+      "creator": "example editor",
+      "kind": "observed"
+    }
+  ],
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Sensor test (example)",
+      "authors": [
+        "Example Author"
+      ],
+      "year": 2024,
+      "version": "v1"
     }
   ]
 }

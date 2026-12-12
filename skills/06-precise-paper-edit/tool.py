@@ -17,6 +17,8 @@ def align(d):
         ca,cb=[re.findall(cues,s.lower()) for s in (a,b)]
         if ca or cb:issues.append([k,'review scope',ca,cb])
         pairs.append(dict(id=k,source=a,draft=b,location=src[k].get('location'),reason=dst[k].get('reason')))
+    from language import review_pairs
+    issues.extend(review_pairs(pairs))
     issues.extend([k,'extra'] for k in dst if k not in src)
     if list(src)!=list(dst):issues.append(['order or coverage'])
     return dict(aligned=pairs,review=issues,covered=sum(bool(r['draft'].strip()) for r in pairs),expected=len(src))
@@ -24,9 +26,18 @@ def align(d):
 import difflib
 def run(d):
     result=align(d);current=index(d.get('current',d['source']));approve=set(d.get('accept',[]));out=[]
+    source=index(d['source'])
+    draft=index(d['draft'])
     for r in result['aligned']:
         k=r['id'];a=r['source'];b=r['draft']
         r['edits']=[dict(start=i,end=j,old=a[i:j],new=b[u:v]) for op,i,j,u,v in difflib.SequenceMatcher(None,a,b,autojunk=False).get_opcodes() if op!='equal']
+        r['type']=draft[k].get('type','')
+        r['support']=draft[k].get('support',source[k].get('location'))
+        if a!=b and not r['type']:result['review'].append([k,'missing edit type'])
+        reconstructed=a
+        for edit in reversed(r['edits']):
+            reconstructed=reconstructed[:edit['start']]+edit['new']+reconstructed[edit['end']:]
+        need(reconstructed==b,f'{k}: edits do not reproduce the draft')
         for phrase in re.findall(r'不宜外推|仍需谨慎|不能保证|并不意味着|并不能|不等同于',b):
             result['review'].append([k,'check whether this adds a concrete condition',phrase])
         if a!=b and not r['reason']:result['review'].append([k,'missing reason'])
@@ -36,6 +47,7 @@ def run(d):
             current[k]=dict(current[k],text=b)
     for k in sorted(approve-{v['id'] for v in result['aligned']}):result['review'].append([k,'unknown or unaligned selection'])
     result['selected']=list(current.values())
+    result['clean']='\n\n'.join(x['text'] for x in result['selected'])
     return result
 
 """Local work files only. JSON is read as UTF-8, including BOM."""

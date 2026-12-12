@@ -1,0 +1,31 @@
+{
+  "records_file": "measurements.json",
+  "settings": {
+    "digits": 2,
+    "scale": 100
+  },
+  "definitions": {
+    "ratio": "hits / total"
+  },
+  "formula": "scale * ratio",
+  "rules": [
+    {
+      "field": "total",
+      "op": ">=",
+      "limit": 30
+    }
+  ],
+  "variants": [
+    {
+      "id": "strict",
+      "rules": [
+        {
+          "field": "total",
+          "op": ">",
+          "limit": 30
+        }
+      ]
+    }
+  ],
+  "method": "用命中次数除以试验次数，并换算为百分数。"
+}

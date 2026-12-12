@@ -1,0 +1,25 @@
+{
+  "tables": [
+    {
+      "id": "exp",
+      "file": "readings.txt",
+      "scope": "室温，独立测试集，误差越低越好",
+      "unit": "%",
+      "take": [
+        "Error"
+      ],
+      "label": "Method",
+      "caption": "Error (%)",
+      "groups": [
+        [
+          "Room temperature",
+          1
+        ]
+      ]
+    }
+  ],
+  "title": "Calibration example",
+  "paragraphs": [
+    "See [[table:1]]."
+  ]
+}

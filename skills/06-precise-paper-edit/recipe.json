@@ -1,0 +1,46 @@
+{
+  "tables": [
+    {
+      "id": "exp",
+      "file": "readings.txt",
+      "scope": "室温，独立测试集，误差越低越好",
+      "unit": "%",
+      "take": [
+        "误差"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "id": "m",
+      "name": "试验组",
+      "before": [
+        "exp",
+        1,
+        "误差"
+      ],
+      "after": [
+        "exp",
+        2,
+        "误差"
+      ],
+      "fixed": "相同室温和测试集",
+      "metric": "误差",
+      "better": "lower",
+      "from": "常规工艺",
+      "to": "改进工艺"
+    }
+  ],
+  "edits": [
+    {
+      "id": "s",
+      "original": "效果好了约 1%。",
+      "reason": "明确选择的工艺及误差的绝对变化。",
+      "parts": [
+        {
+          "pair": "m"
+        }
+      ]
+    }
+  ]
+}

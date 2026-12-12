@@ -1,0 +1,28 @@
+{
+  "refs": [
+    {
+      "id": "p",
+      "file": "excerpt.txt",
+      "author": "示例研究组",
+      "year": 2026,
+      "title": "校准记录"
+    }
+  ],
+  "old_numbers": {
+    "4": "p"
+  },
+  "claims": [
+    {
+      "id": "c",
+      "text": "校准采用两次重复试验。",
+      "query": "calibration repeated",
+      "old": [
+        4
+      ],
+      "select": [
+        "p-1"
+      ],
+      "scope": "只支持次数。"
+    }
+  ]
+}

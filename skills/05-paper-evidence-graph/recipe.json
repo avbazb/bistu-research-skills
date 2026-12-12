@@ -1,0 +1,19 @@
+{
+  "tables": [
+    {
+      "id": "exp",
+      "file": "readings.txt",
+      "scope": "室温，独立测试集，误差越低越好",
+      "unit": "%",
+      "take": [
+        "误差"
+      ],
+      "comparable": [
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tables": [
+    {
+      "id": "exp",
+      "file": "readings.txt",
+      "scope": "室温，独立测试集，误差越低越好",
+      "unit": "%",
+      "take": [
+        "误差"
+      ],
+      "groups": [
+        {
+          "id": "前后两次",
+          "rows": [
+            1,
+            2
+          ],
+          "stats": [
+            "delta",
+            "range"
+          ]
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q",
+      "where": {
+        "column": "误差"
+      }
+    }
+  ]
+}

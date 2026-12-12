@@ -1,0 +1,44 @@
+{
+  "title": "Error by Lighting Condition",
+  "attribution": "the example dataset",
+  "original_table": "2",
+  "pdf_page": 1,
+  "caption": "Development error rates.",
+  "headers": [
+    "Setting",
+    "Day",
+    "Night"
+  ],
+  "spans": [
+    [
+      1,
+      ""
+    ],
+    [
+      2,
+      "Error (%)"
+    ]
+  ],
+  "groups": [
+    {
+      "name": "Sensor A",
+      "rows": [
+        [
+          "Original",
+          "5.60",
+          "8.00"
+        ],
+        [
+          "Revised",
+          "4.25",
+          "8.10"
+        ]
+      ]
+    }
+  ],
+  "paragraphs": [
+    "For daytime images, the original system recorded [[cell:1.1.2]]% error and the revised system recorded [[cell:1.2.2]]%. The signed change was [[delta:1.1.2,1.2.2]] percentage points.",
+    "The change for night images was [[delta:1.1.3,1.2.3]] percentage points. Both configurations used the same image set."
+  ],
+  "reference": "Synthetic lighting experiment. Illustrative data."
+}

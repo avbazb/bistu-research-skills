@@ -5,33 +5,38 @@ description: "按原文章节制作可检索论文笔记、问题答案和图表
 
 # 文献总结与结构化笔记
 
-制作能帮助用户完成后续工作、并能查回原文的论文笔记。先从用户请求确定用途。复现关注配置与缺项，写综述关注不同研究的条件和结论，汇报关注关键图表与解释。用途未指定时，用研究问题、方法、结果和限制组织简明笔记。
+读完任务和附件清单后先选提问方式。若要比较多项指标在两个设置间的变化，直接运行下面的 compare.py，它一次生成全部笔记、脚本和查询答案。若要查一组对象的极差、最大值或最小值，按[分组统计](statistics.md)操作。若问题以解释为主，或要从文段、公式、重复编号中取证，用第二节。
 
-先列用户真正需要回答的问题，再找到各问题的原始证据。每条笔记回答一个问题，记录对象、方法、条件、结果和页码。论文自己的解释、引述的他人结论和你根据表值算出的量分别标明。空结果、相反结果和例外仍应进入对应问题，避免只收录有利结果。
+## 由原文两行生成比较笔记
 
-为数值保留数据集、划分、指标、单位、比较方向和汇总方法。均值、标准差、标准误、置信区间各按原文记录。跨论文排序先检查是否采用相同的数据和评价方法。不可直接比较时说明缺哪项对应关系。
+~~~sh
+python3 /skills/weekly-skill/compare.py --show /input/paper.pdf 3 5
+python3 /skills/weekly-skill/compare.py /app/work/job.json /app/output
+~~~
 
-保留实际章节与附录的索引，让每条笔记能追溯。笔记覆盖用户要求的范围即可，不为补齐索引而复制无关章节。用三个用户可能提出的不同问题试查，答案要包含必要条件与原文位置。若回答仍需重新通读整篇，补齐所缺的说明。
+把示例中的文件名和物理页换成实际值。先执行第一条，从输出中选取两行。程序列出数值条件只改变一项的候选。先按题目给定的固定条件选 same，再看 change 是否符合题意。读题注和行名确认其余条件。把对应的 quotes 放入下面的配置，连续的原文片段允许跨行。若要比较的两行同时改变多个设置，直接选原文两行，并在解释中写清各项变化。
 
-PDF 输入先运行 python "SKILL_DIR/source_pages.py" paper.pdf sources.json 2 3，末尾数字是要取的物理页码，省略时取全篇。以生成的 sections 为输入，只增添 notes 和 query，保留 pdf、page 和原始 text。多篇论文可合并这些 sections。工具会重新打开原 PDF 核对页面文本。自己写的摘要不能放在 sections 中充当来源。
+每问写一项。前两个片段依次是旧设置、新设置的原始读数，末尾有几项结果就填几个 metrics。斜线并列的两个读数各占一项。只把数值型结果作为指标，带单位或后缀的样本数、时长、档位等条件放入 conditions。程序生成各项的前值、后值和差值。claim 只需写解释。用第三个片段补充统计口径或版本表头。纯解释题省略 metrics。文件保存为 /app/work/job.json 后执行第二条命令。
 
-记录算法时，把原公式的每个比较符、取整、量词与笔记逐项对照。对边界值和一般值各走一次，确认笔记选择的对象与原式一致。额外补上的操作约定要标明是实现选择。
+~~~json
+{"file":"/input/paper.pdf","items":[{"id":"q1","conditions":"同一相机和光照，改变曝光时间","location":"第3页 Table 2","claim":"两项指标的变化方向不同。","evidence":[{"page":3,"quotes":["short 91.2 84.0","long 92.4 83.1","Both exposures use the same camera."]}],"metrics":[["准确率","个百分点"],["召回率","个百分点"]]}]}
+~~~
 
-工具的 sections 是 id、text 构成的章节数组，notes 各项含 id、section、kind、claim、conditions、location、quote、tags。query 用于检索。review 为空仅表示所列机械检查没有报错，正文中的逻辑、条件和数字仍需对照原页。它可查出文字未命中和未覆盖章节，语义支持关系由你对照原文判断。normalized 命中表示字形或空白经过统一，涉及公式时回看原页。字段示例见 README.md。
+在输出目录执行 python3 query.py --check。核对 answers.json 的每一问，写出 result.json。若有片段无法定位，直接从 --show 的结果中复制连续原文，保留符号、斜线和版本号。
 
-交笔记文件、出处索引和已实际执行的问题检索。用户若只要简短笔记，保留相关问题与证据，省去无关的章节摘录。
-## 文件与程序
+## 从原文直接取证
 
-本目录是 Skill 资源目录。README.md 和 example.json 解释配套程序的数据格式。先完成任务所需内容，再对值得机械检查的部分调用工具，无需为调用而把全文重录一遍。
+先运行第一条命令，确认实际物理页和逐页编号。把文件名换成实际文件名，页码可省略。再写 job.json，运行第二条命令。原始页由程序载入，job.json 只写 notes 和 queries。
 
-工作目录是你保存本次输入副本和输出的目录。输入 JSON 中的相对文件路径以工作目录为准。运行时把下面命令里的 SKILL_DIR 换成资源目录的实际路径。
+~~~sh
+python3 /skills/weekly-skill/source_pages.py /input/paper.pdf /app/work/pages.json 2 3 --show-lines
+python3 /skills/weekly-skill/notebook.py /app/work/job.json /app/output --pages /app/work/pages.json
+~~~
 
-```text
-python "SKILL_DIR/run.py" work.json audit.json
-```
+~~~json
+{"notes":[{"id":"n1","section":"paper:p2","kind":"表格","location":"物理页 2 表 3","conditions":"室温下的测试","claim":"处理后吸水率从 8.26% 降至 6.31%，下降 1.95 个百分点。","derived_values":["1.95"],"calculation":"8.26 − 6.31 = 1.95","facets":{"topic":"absorption"},"evidence":[{"find":["Table 3","Untreated","8.26"]},{"find":["Treated","6.31"]}]}],"queries":[{"id":"q1","where":{"topic":"absorption"}}]}
+~~~
 
-Windows 上若 python 指向商店启动别名或没有版本输出，改用 py -3 或已安装解释器的完整路径。
+section 使用上一步返回的页编号。find 按顺序填写原文中短而有辨识度的片段，程序从原始页提取唯一命中的完整行、起止位置和中间内容。跨页时为下一项 evidence 单独写 section。同一编号出现在两张表里时，分别引用表号和行名，单独存两项观测。若提示多处命中，补充列名或相邻读数。若没有命中，按页输出查看真实次序，或用同一输出的连续行号 {"lines":[4,9]}。计算值写清操作数、顺序和单位。每问用简短的 facets 标记和 where 精确检索，按命中内容写 result.json。
 
-run.py 将工具返回结果写入 audit.json，另生成 audit.json.receipt.json，记录实际完成状态和输入校验值。启动失败时没有成功记录。review 非空表示需要阅读判断，不代表程序执行失败。示例只说明格式，不能代替本次材料。
-
-普通调用按用户指定文件名交成果。若任务提供 /input/case.json 并要求 /app/output/result.json，另读 platform.md。
+程序生成 notes.json、answers.json、query.py 及其依赖，按 case.json 列出真实文件。其他材料和自定义格式见 [advanced.md](advanced.md)，安装方法见 [README.md](README.md)。

@@ -5,27 +5,27 @@ description: "核验引用能支持的具体论断，处理文献版本、重复
 
 # 参考文献与引用管理
 
-逐项判断引文是否支持紧邻的论断，并整理书目、版本和编号。
+先保留旧稿，只修正引文和证据确实不支持的片段。论文成稿写学术内容，错引经过和版本冲突写入审校记录。
 
-先拆出正文、图表题注、脚注和附录中的事实分句，逐条与具体证据配对并回读来源。每组证据都要覆盖该分句中的对象、数值、条件和结论；多篇来源分别标明各自支持的部分。区分直接支持、只支持一部分、背景、冲突和材料不足。论断涉及条件、统计保证或因果时，检查原文限定。题名相符仅能识别文献，不能据此确定支持关系。
+若有 PDF、旧编号或出版索引，先生成可编辑书目。导出时选下面两种方式中的一种。旧稿按位置改引时保留原文中的数字引文。拆分成 claims 逐句重写时，每处给一个分句，text 内用 {cite} 表示引文位置，新编号由程序统一生成。
 
-检查书目身份与版本，并区分被引用的原始研究、当前文献对它的转述和你实际读到的版本。相同 arXiv 主编号可提示同一研究，但不同版本的表值或定理仍需核对。依据实际引用段落决定保留版本。不能访问全文时明确哪项还未核实，不填猜测的 DOI。
+~~~sh
+python3 /skills/weekly-skill/identity.py /input /app/work/refs.json
+~~~
 
-把支持范围有限的长句拆开，将引文放到它实际支持的分句旁。修正有证据的错误后交干净正文，不重复错误说法进行辩驳。涉及数值比较时回到表格核算，百分数相减得百分点，相对变化以参照值为分母。原文版本冲突另留记录。
+按作者、题名、年份与版本核对 publication_candidates，补齐 refs 中缺失的书目信息。正式索引与 PDF 刊头的 DOI 冲突时，确认同一出版版本后采用正式索引记录方便检索，在 identities 内保留原印标识与采用依据。旧编号从原书目还原，不能从句子该引用什么倒推。重复项在 merges 指明合并的 from、into、reason。
 
-在副本中将引用转为 {{cite:key1,key2}}。refs 各项含 id、title、author、year，可带 doi、arxiv、url。核实后由你合并重复项，工具按第一次出现重排。rate_pairs 每项给 location、reference_percent、target_percent，输入百分数的显示值。reported 为有符号的报告值，unit 为 pp 或 relative_percent，减少写负数。
+修正旧稿的引文时先保留正文和原有范围，逐处核对证据。只改写确实超出证据的片段。原文没有的限定词、方法细节、旧编号错在何处，都放在 audit.json。正文不评论修订过程。
 
-重排后逐条从正文追到书目，再从书目反查正文。保留原键到新键的映射，包括删除原因。输出修订正文、书目、映射及引用支持表。用户只要审查意见时保留原文，给出具体替换建议。
-## 文件与程序
+按出现位置改引时，把旧稿原文写入 original。old_numbers 还原旧编号。occurrences 的键是引文在原文中第几次出现，一处并列引文算一次。use 是改引对象，未列出的沿用原指向。对超出证据的推断，edits 只替换两处引文之间需要更正的原文。下面示例仅把第一处改引乙文，保留第二处。
 
-本目录是 Skill 资源目录。README.md 和 example.json 解释配套程序的数据格式。先完成任务所需内容，再对值得机械检查的部分调用工具，无需为调用而把全文重录一遍。
+~~~json
+{"original":"实验装置见[5]。标定顺序见[5]。","old_numbers":{"5":"a"},"refs":[{"id":"a","title":"甲文","author":"作者甲","year":2023},{"id":"b","title":"乙文","author":"作者乙","year":2024}],"occurrences":{"1":{"use":["b"],"evidence":"乙文图1","scope":"仅指实验装置"},"2":{"use":["a"],"evidence":"甲文第2节","scope":"标定步骤"}}}
+~~~
 
-工作目录是你保存本次输入副本和输出的目录。输入 JSON 中的相对文件路径以工作目录为准。运行时把下面命令里的 SKILL_DIR 换成资源目录的实际路径。
+用 python3 /skills/weekly-skill/make.py /app/work/job.json /app/output 同时生成 paper.md、audit.json。merges 每项用 from、into、reason 保留合并依据。用[按原文检索](batch.md)找最相关的段落，回到论文核对。
 
-```text
-python "SKILL_DIR/run.py" work.json audit.json
-```
 
-run.py 将工具返回结果写入 audit.json，另生成 audit.json.receipt.json，记录实际完成状态和输入校验值。启动失败时没有成功记录。review 非空表示需要阅读判断，不代表程序执行失败。示例只说明格式，不能代替本次材料。
+审核最后成稿，逐处从新号查回文献、证据和支持范围。原稿里的数字、图号、术语和比较条件保留在对应句中。按任务要求输出，若需要 result.json，附原 case_id、产物相对路径和证据，最后执行 python3 /skills/weekly-skill/check_output_contract.py /input/case.json /app/output/result.json。
 
-普通调用按用户指定文件名交成果。若任务提供 /input/case.json 并要求 /app/output/result.json，另读 platform.md。
+[查找证据和批量改引](batch.md) · [手工书目与其他格式](advanced.md) · [命令示例](README.md)
